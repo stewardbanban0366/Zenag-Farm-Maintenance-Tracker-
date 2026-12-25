@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenag Farm Assets — Workshop Maintenance &amp; QR Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+    .hidden { display: none !important; }
+
+    /* Zenag Brand Palette: Blue (#00338D / #1D4ED8), Yellow (#FACC15), Red (#DC2626) */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #00338D 0%, #0f172a 100%); padding: 16px;
+    }
+    .login-card {
+      background: #ffffff; width: 100%; max-width: 400px; border-radius: 14px;
+      padding: 28px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+      border-top: 6px solid #FACC15; border-bottom: 5px solid #DC2626;
+    }
+    .login-card h2 { color: #00338D; font-size: 1.45rem; margin-bottom: 4px; text-align: center; }
+    .login-card p.sub { color: #475569; font-size: 0.9rem; text-align: center; margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #1e293b; margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.95rem; background: #fff; color: #0f172a;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #00338D; box-shadow: 0 0 0 3px rgba(0,51,141,0.18); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border: none; border-radius: 8px; font-size: 0.92rem;
+      font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: #00338D; color: #ffffff; }
+    .btn-primary:hover { background: #002568; }
+    .btn-yellow { background: #FACC15; color: #0f172a; }
+    .btn-yellow:hover { background: #eab308; }
+    .btn-red { background: #DC2626; color: #ffffff; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-dark { background: #00338D; color: #FACC15; border: 1px solid #FACC15; }
+    .btn-dark:hover { background: #002568; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-blue:hover { background: #1e40af; }
+    .btn-outline { background: #fff; color: #00338D; border: 1.5px solid #00338D; }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-header { background: #FACC15; color: #0f172a; border: none; }
+    .btn-header:hover { background: #fde047; }
+    .btn-header-red { background: #DC2626; color: #ffffff; border: none; }
+    .btn-header-red:hover { background: #b91c1c; }
+    .btn-danger { background: #DC2626; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+    .error-msg { color: #DC2626; font-size: 0.85rem; margin-bottom: 10px; text-align: center; font-weight: 600; }
+    .login-hint { margin-top: 14px; text-align: center; font-size: 0.82rem; color: #64748b; }
+
+    /* Header with Zenag Blue, Yellow & Red Tri-Stripe */
+    header {
+      background: #00338D; color: #fff; padding: 16px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 5px solid #FACC15;
+      box-shadow: 0 3px 0 #DC2626, 0 5px 10px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.28rem; font-weight: 800; letter-spacing: 0.2px; }
+    header h1 span.accent-yellow { color: #FACC15; }
+    header .meta { font-size: 0.85rem; color: #dbeafe; margin-top: 2px; }
+    header .meta strong { color: #FACC15; }
+
+    /* Container & Cards */
+    .container { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #cbd5e1;
+      border-top: 4px solid #00338D;
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #FACC15;
+    }
+    .card-header h2 { font-size: 1.1rem; color: #00338D; font-weight: 800; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    /* Technician & Asset Manager Drawers */
+    .manager-drawer {
+      background: #eff6ff; border: 1.5px solid #93c5fd; border-left: 4px solid #DC2626;
+      border-radius: 10px; padding: 14px; margin-top: 10px; margin-bottom: 14px;
+    }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; }
+    .item-tag {
+      display: inline-flex; align-items: center; gap: 6px; background: #fef9c3;
+      color: #00338D; border: 1px solid #facc15; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .item-tag button {
+      background: none; border: none; color: #DC2626; font-weight: 800;
+      cursor: pointer; font-size: 0.95rem; line-height: 1;
+    }
+
+    /* QR Box */
+    #qrBox {
+      background: #00338D; color: #fff; border-radius: 12px; padding: 16px;
+      margin-bottom: 20px; text-align: center; border: 3px solid #FACC15;
+    }
+    #qrBox h3 { color: #FACC15; }
+    #qrVideo { width: 100%; max-width: 380px; border-radius: 8px; background: #000; margin: 10px auto; display: block; border: 2px solid #FACC15; }
+
+    /* QR Stickers Grid */
+    .qr-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 12px;
+    }
+    .qr-sticker-card {
+      border: 2px dashed #00338D; border-radius: 10px; padding: 12px; background: #ffffff;
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    .qr-sticker-title {
+      font-weight: 800; font-size: 0.92rem; color: #00338D; text-align: center;
+      background: #fef9c3; border-bottom: 2px solid #FACC15; border-radius: 6px;
+      padding: 6px; margin-bottom: 10px;
+    }
+    .qr-pair { display: flex; justify-content: space-around; gap: 10px; }
+    .qr-item { text-align: center; flex: 1; }
+    .qr-item canvas { display: block; margin: 0 auto; border: 1px solid #cbd5e1; padding: 4px; background: #fff; }
+    .qr-label-pms { font-size: 0.74rem; font-weight: 800; color: #00338D; margin-top: 4px; }
+    .qr-label-cms { font-size: 0.74rem; font-weight: 800; color: #DC2626; margin-top: 4px; }
+    .qr-code-text { font-size: 0.68rem; color: #475569; font-family: monospace; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #00338D; font-weight: 700; color: #ffffff; white-space: nowrap; border-bottom: 3px solid #FACC15; }
+    tr:hover td { background: #fefce8; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;
+      background: #fef9c3; color: #00338D; border: 1px solid #facc15;
+    }
+    .badge-cms {
+      background: #fee2e2; color: #DC2626; border: 1px solid #fca5a5;
+    }
+    .pdf-link {
+      display: inline-flex; align-items: center; gap: 4px; color: #DC2626;
+      font-weight: 700; text-decoration: none; font-size: 0.82rem; margin-top: 4px;
+    }
+    .pdf-link:hover { text-decoration: underline; }
+
+    /* Print Styling */
+    @media print {
+      body { background: #fff; }
+      header .btn, .no-print, #loginScreen, #qrBox, #logFormCard, .action-col { display: none !important; }
+      body.printing-qr #historyCard { display: none !important; }
+      body.printing-qr #qrStickersCard { display: block !important; box-shadow: none; border: none; padding: 0; }
+      body:not(.printing-qr) #qrStickersCard { display: none !important; }
+      header { background: #00338D !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 10px 14px; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      th { background: #00338D !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h2>Zenag Farm Assets</h2>
+      <p class="sub">Sign in to access Maintenance &amp; QR Tracker</p>
+      <div id="loginError" class="error-msg hidden">Invalid username or password.</div>
+      <div class="form-group">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" />
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="handleLogin()">Login</button>
+      <div class="login-hint">Default login: <strong>zenag</strong> / <strong>zenag2026</strong></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appScreen" class="hidden">
+    <header>
+      <div>
+        <h1><span class="accent-yellow">Zenag</span> Farm Assets — Maintenance &amp; QR Tracker</h1>
+        <div class="meta">Workshop Manager: <strong>Jomel Jaquias</strong> &bull; <span id="assetCountHeader">27</span> Fleet &amp; Plant Assets &bull; <span id="techCountHeader">32</span> Technicians</div>
+      </div>
+      <div class="input-row no-print">
+        <button type="button" class="btn btn-header btn-sm" onclick="toggleQrStickers()">QR Stickers (<span id="assetCountQrBtn">27</span> Assets)</button>
+        <button type="button" class="btn btn-header-red btn-sm" onclick="handleLogout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- QR Scanner Box -->
+      <div id="qrBox" class="hidden no-print">
+        <h3>Scan Asset QR Code</h3>
+        <p style="font-size:0.85rem; color:#dbeafe; margin-top:4px;">Point camera at an asset QR sticker, capture a QR photo offline, or type/paste Asset ID below</p>
+        <video id="qrVideo" playsinline></video>
+        <div id="qrStatus" style="font-size:0.85rem; color:#FACC15; font-weight:600; margin-bottom:8px;"></div>
+        <div style="margin-bottom:10px;">
+          <label for="qrPhotoFile" class="btn btn-yellow btn-sm" style="display:inline-flex; cursor:pointer;">Scan QR via Tablet Camera Photo (Offline)</label>
+          <input type="file" id="qrPhotoFile" accept="image/*" capture="environment" class="hidden" onchange="scanQrFromPhoto(event)" />
+        </div>
+        <div class="input-row" style="max-width:380px; margin:0 auto 10px;">
+          <input type="text" id="manualQrInput" placeholder="e.g. ZENAG|PMS|ZF-001 or Toyota Skid Steer #9" />
+          <button type="button" class="btn btn-yellow btn-sm" onclick="applyManualQr()">Select</button>
+        </div>
+        <button type="button" class="btn btn-red btn-sm" onclick="closeQrScanner()">Close Camera</button>
+      </div>
+
+      <!-- Printable QR Stickers Card -->
+      <div class="card hidden" id="qrStickersCard">
+        <div class="card-header">
+          <h2>Printable Zenag Farm Asset QR Stickers (PMS &amp; CMS)</h2>
+          <div class="input-row no-print">
+            <input type="text" id="qrFilterInput" placeholder="Filter by Asset name or ID..." oninput="renderQrStickers()" style="width:240px;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="printQrStickers()">Print QR Stickers</button>
+            <button type="button" class="btn btn-red btn-sm" onclick="toggleQrStickers()">Hide</button>
+          </div>
+        </div>
+        <p class="no-print" style="font-size:0.85rem; color:#475569; margin-bottom:8px;">Each sticker includes a Zenag Blue <strong>PMS SERVICE</strong> code and a Zenag Red <strong>CMS REPAIR</strong> code for all Zenag Farm assets. Scanning either selects the asset and service type automatically.</p>
+        <div id="qrStickersGrid" class="qr-grid"></div>
+      </div>
+
+      <!-- Log New Maintenance Activity -->
+      <div class="card" id="logFormCard">
+        <div class="card-header">
+          <h2>Log New Maintenance Activity</h2>
+          <div class="input-row">
+            <button type="button" class="btn btn-yellow btn-sm" onclick="toggleAssetManager()">+ Edit Farm Assets (<span id="assetCountBtn">27</span>)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleTechManager()">+ Add / Edit Technicians (<span id="techCountBtn">32</span>)</button>
+          </div>
+        </div>
+
+        <!-- Editable Farm Asset Drawer -->
+        <div id="assetManagerDrawer" class="manager-drawer hidden">
+          <label for="newAssetInput">Add / Edit Zenag Farm Asset</label>
+          <div class="input-row">
+            <input type="text" id="newAssetInput" placeholder="Enter new equipment name (e.g. Summit Spreader #8 or Tractor #22)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAsset();}" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="addAsset()">+ Add Asset</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultAssets()">Reset Default 27</button>
+          </div>
+          <div style="font-size:0.8rem; color:#475569; margin-top:6px;">Click &times; next to an equipment name to remove it from the Zenag Farm fleet list.</div>
+          <div id="assetTagsList" class="tag-list"></div>
+        </div>
+
+        <!-- Editable Technician Roster Drawer -->
+        <div id="techManagerDrawer" class="manager-drawer hidden">
+          <label for="newTechInput">Add New Technician (for newly employed staff)</label>
+          <div class="input-row">
+            <input type="text" id="newTechInput" placeholder="Enter full name of new technician..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTechnician();}" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="addTechnician()">+ Add Technician</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultTechnicians()">Reset Default 32</button>
+          </div>
+          <div style="font-size:0.8rem; color:#475569; margin-top:6px;">Click &times; next to a name to remove, or type directly into the Technician Name field below.</div>
+          <div id="techTagsList" class="tag-list"></div>
+        </div>
+
+        <form id="maintenanceForm" onsubmit="saveLog(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="assetSelect">Equipment / Asset (<span id="assetCountLabel">27</span> Zenag Farm Assets)</label>
+              <div class="input-row">
+                <select id="assetSelect" required></select>
+                <button type="button" class="btn btn-dark" onclick="openQrScanner()" title="Scan QR">QR</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="serviceDate">Service Date</label>
+              <input type="date" id="serviceDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="meterReading">Current Hours / KM</label>
+              <input type="text" id="meterReading" placeholder="e.g. 4,520 HRS or 85,200 KM" required />
+            </div>
+
+            <div class="form-group">
+              <label for="serviceType">Service Type</label>
+              <select id="serviceType" required>
+                <option value="Preventive Maintenance (PMS)">Preventive Maintenance (PMS)</option>
+                <option value="Corrective / Breakdown Repair">Corrective / Breakdown Repair</option>
+                <option value="Inspection / Safety Check">Inspection / Safety Check</option>
+                <option value="Oil & Filter Change">Oil &amp; Filter Change</option>
+                <option value="Tire / Track Service">Tire / Track Service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="technicianInput">Technician Name (Select or Type New)</label>
+              <input type="text" id="technicianInput" list="technicianDatalist" placeholder="Select or type technician name..." required />
+              <datalist id="technicianDatalist"></datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="supervisorInput">Workshop Manager / Supervisor</label>
+              <input type="text" id="supervisorInput" value="Jomel Jaquias" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="workNotes">Work Done / Parts &amp; Filters Used</label>
+            <textarea id="workNotes" rows="3" placeholder="Describe maintenance tasks, repairs, filter part numbers, oil grades, etc." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="jobPdfUpload">Attach / Upload Job Card PDF (Optional - saved with log for printing)</label>
+            <input type="file" id="jobPdfUpload" accept="application/pdf,.pdf" />
+            <div id="pdfUploadStatus" style="font-size:0.8rem; color:#00338D; margin-top:4px;"></div>
+          </div>
+
+          <div class="btn-bar">
+            <button type="submit" class="btn btn-primary">Save Maintenance Log</button>
+            <button type="button" class="btn btn-yellow" onclick="window.print()">Save / Print PDF Report</button>
+            <button type="button" class="btn btn-red" onclick="exportCsv()">Export CSV Backup</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Maintenance History -->
+      <div class="card" id="historyCard">
+        <div class="card-header">
+          <h2>Maintenance History (<span id="logCount">0</span>)</h2>
+          <div class="btn-bar no-print" style="margin-top:0;">
+            <button type="button" class="btn btn-yellow btn-sm" onclick="window.print()">Save PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Equipment / Asset</th>
+                <th>Reading</th>
+                <th>Service Type</th>
+                <th>Technician</th>
+                <th>Work &amp; Parts Notes / PDF</th>
+                <th class="action-col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="7" style="text-align:center; color:#64748b; padding:20px;">No maintenance records logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_TECHNICIANS = [
+      "Ruby Ruana", "David Milo", "Benneth Albert", "Stebbins Khanse",
+      "Steward Banban", "Petrus Clement", "John Sil", "Abraham Wae",
+      "Solomon Yaling", "Dominic Po'o", "David Bulang", "Jonathan Bing",
+      "Eddie Naptali", "Joseph Saul", "Nelson Wae", "Vagi Naime",
+      "Gaius Tango", "Ben Taikeka", "Karl Numai", "Harris Essau",
+      "Ronald Marut", "Victor Kavanamur", "Magis Garo", "James Mogi",
+      "Henry Amon", "Yapu Geleson", "Gibson Ngalmai", "Nason Mamu",
+      "George Wal", "Joe Wafi", "Thomas Kamaleo", "Fermin Bernal"
+    ];
+
+    const DEFAULT_ASSETS = [
+      "Toyota Skid Steer #9",
+      "Toyota Skid Steer #10",
+      "Toyota Skid Steer #8",
+      "Toyota Skid Steer #11",
+      "Toyota Skid Steer #12",
+      "Toyota Skid Steer #13",
+      "New Holland Tractor #13",
+      "New Holland Tractor #17",
+      "New Holland Tractor #18",
+      "John Deere Tractor #19",
+      "John Deere Tractor #20",
+      "Kubota M9540 Tractor #21",
+      "Komatsu Backhoe #03",
+      "Komatsu Loader #4",
+      "Komatsu Loader #5",
+      "Komatsu Loader #6",
+      "XCMG Grader #1",
+      "Hyundai Excavator #1",
+      "JCB Excavator #2",
+      "Zoomlion Telescopic Handler #1",
+      "Lu Dong Automatic Feeding Mixer #4",
+      "Lu Dong Automatic Feeding Mixer #5",
+      "JCB 2.0C Self-Loading Cement Mixer #6",
+      "JCB 2.0C Self-Loading Cement Mixer #2",
+      "Summit Spreader #5",
+      "Summit Spreader #6",
+      "Summit Spreader #7"
+    ];
+
+    let assets = JSON.parse(localStorage.getItem("zenag_assets_v3") || "null") || [...DEFAULT_ASSETS];
+    let technicians = JSON.parse(localStorage.getItem("zenag_technicians_v3") || "null") || [...DEFAULT_TECHNICIANS];
+    let logs = JSON.parse(localStorage.getItem("zenag_logs_v3") || "[]");
+    let qrStream = null;
+    let qrScanInterval = null;
+
+    function getAssetCode(index) {
+      return "ZF-" + String(index + 1).padStart(3, "0");
+    }
+
+    function initApp() {
+      document.getElementById("serviceDate").valueAsDate = new Date();
+      renderAssets();
+      renderTechnicians();
+      renderLogs();
+
+      if (sessionStorage.getItem("zenag_auth") === "1") {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+      }
+    }
+
+    function handleLogin() {
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value.trim();
+      if (u === "zenag" && p === "zenag2026") {
+        sessionStorage.setItem("zenag_auth", "1");
+        document.getElementById("loginError").classList.add("hidden");
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("zenag_auth");
+      closeQrScanner();
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function renderAssets() {
+      localStorage.setItem("zenag_assets_v3", JSON.stringify(assets));
+      document.getElementById("assetCountHeader").textContent = assets.length;
+      document.getElementById("assetCountQrBtn").textContent = assets.length;
+      document.getElementById("assetCountBtn").textContent = assets.length;
+      document.getElementById("assetCountLabel").textContent = assets.length;
+
+      const assetSelect = document.getElementById("assetSelect");
+      const prevVal = assetSelect.value;
+      assetSelect.innerHTML = assets.map((a, idx) => `<option value="${escapeHtml(a)}">${getAssetCode(idx)} — ${escapeHtml(a)}</option>`).join("");
+      if (prevVal && assets.includes(prevVal)) {
+        assetSelect.value = prevVal;
+      }
+
+      const tagsList = document.getElementById("assetTagsList");
+      tagsList.innerHTML = assets.map((a, idx) => `
+        <span class="item-tag">
+          ${getAssetCode(idx)}: ${escapeHtml(a)}
+          <button type="button" title="Remove asset" onclick="removeAsset(${idx})">&times;</button>
+        </span>
+      `).join("");
+
+      if (!document.getElementById("qrStickersCard").classList.contains("hidden")) {
+        renderQrStickers();
+      }
+    }
+
+    function toggleAssetManager() {
+      document.getElementById("assetManagerDrawer").classList.toggle("hidden");
+    }
+
+    function addAsset() {
+      const input = document.getElementById("newAssetInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!assets.some(a => a.toLowerCase() === name.toLowerCase())) {
+        assets.push(name);
+        renderAssets();
+      }
+      document.getElementById("assetSelect").value = name;
+      input.value = "";
+    }
+
+    function removeAsset(index) {
+      if (confirm("Remove " + assets[index] + " from Zenag Farm assets list?")) {
+        assets.splice(index, 1);
+        renderAssets();
+      }
+    }
+
+    function resetDefaultAssets() {
+      if (confirm("Restore the default 27 Zenag Farm equipment list?")) {
+        assets = [...DEFAULT_ASSETS];
+        renderAssets();
+      }
+    }
+
+    function renderTechnicians() {
+      localStorage.setItem("zenag_technicians_v3", JSON.stringify(technicians));
+      document.getElementById("techCountHeader").textContent = technicians.length;
+      document.getElementById("techCountBtn").textContent = technicians.length;
+
+      const datalist = document.getElementById("technicianDatalist");
+      datalist.innerHTML = technicians.map(t => `<option value="${escapeHtml(t)}"></option>`).join("");
+
+      const tagsList = document.getElementById("techTagsList");
+      tagsList.innerHTML = technicians.map((t, idx) => `
+        <span class="item-tag">
+          ${escapeHtml(t)}
+          <button type="button" title="Remove technician" onclick="removeTechnician(${idx})">&times;</button>
+        </span>
+      `).join("");
+    }
+
+    function toggleTechManager() {
+      document.getElementById("techManagerDrawer").classList.toggle("hidden");
+    }
+
+    function addTechnician() {
+      const input = document.getElementById("newTechInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!technicians.some(t => t.toLowerCase() === name.toLowerCase())) {
+        technicians.push(name);
+        renderTechnicians();
+      }
+      document.getElementById("technicianInput").value = name;
+      input.value = "";
+    }
+
+    function removeTechnician(index) {
+      if (confirm("Remove " + technicians[index] + " from technician list?")) {
+        technicians.splice(index, 1);
+        renderTechnicians();
+      }
+    }
+
+    function resetDefaultTechnicians() {
+      if (confirm("Restore the default 32 Zenag Farm technicians?")) {
+        technicians = [...DEFAULT_TECHNICIANS];
+        renderTechnicians();
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveLog(e) {
+      e.preventDefault();
+      const asset = document.getElementById("assetSelect").value;
+      const date = document.getElementById("serviceDate").value;
+      const reading = document.getElementById("meterReading").value.trim();
+      const serviceType = document.getElementById("serviceType").value;
+      const technician = document.getElementById("technicianInput").value.trim();
+      const supervisor = document.getElementById("supervisorInput").value.trim();
+      const notes = document.getElementById("workNotes").value.trim();
+      const pdfInput = document.getElementById("jobPdfUpload");
+
+      if (technician && !technicians.some(t => t.toLowerCase() === technician.toLowerCase())) {
+        technicians.push(technician);
+        renderTechnicians();
+      }
+
+      let pdfName = "";
+      let pdfData = "";
+      if (pdfInput.files && pdfInput.files[0]) {
+        const file = pdfInput.files[0];
+        if (file.size > 3.5 * 1024 * 1024) {
+          alert("PDF file is larger than 3.5 MB. Please attach a smaller PDF file so browser storage stays within limits.");
+          return;
+        }
+        pdfName = file.name;
+        pdfData = await readFileAsDataURL(file);
+      }
+
+      const entry = {
+        id: Date.now(),
+        date,
+        asset,
+        reading,
+        serviceType,
+        technician,
+        supervisor,
+        notes,
+        pdfName,
+        pdfData
+      };
+
+      logs.unshift(entry);
+      try {
+        localStorage.setItem("zenag_logs_v3", JSON.stringify(logs));
+      } catch (err) {
+        logs.shift();
+        alert("Browser storage is full (likely due to attached PDFs). Export CSV backup or delete older logs before attaching another PDF.");
+        return;
+      }
+
+      document.getElementById("maintenanceForm").reset();
+      document.getElementById("serviceDate").valueAsDate = new Date();
+      document.getElementById("supervisorInput").value = "Jomel Jaquias";
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("historyBody");
+      document.getElementById("logCount").textContent = logs.length;
+
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:20px;">No maintenance records logged yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = logs.map((log, idx) => {
+        const isCms = log.serviceType.toLowerCase().includes("corrective");
+        const badgeClass = isCms ? "badge badge-cms" : "badge";
+        const pdfHtml = log.pdfData
+          ? `<div><a class="pdf-link" href="${log.pdfData}" download="${escapeHtml(log.pdfName || 'job-card.pdf')}" target="_blank">&#128196; Open / Print PDF: ${escapeHtml(log.pdfName || 'Job Card.pdf')}</a></div>`
+          : "";
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(log.date)}</td>
+            <td><strong>${escapeHtml(log.asset)}</strong></td>
+            <td>${escapeHtml(log.reading)}</td>
+            <td><span class="${badgeClass}">${escapeHtml(log.serviceType)}</span></td>
+            <td><strong>${escapeHtml(log.technician)}</strong><br><span style="font-size:0.78rem; color:#64748b;">Sup: ${escapeHtml(log.supervisor)}</span></td>
+            <td>${escapeHtml(log.notes)}${pdfHtml}</td>
+            <td class="action-col" style="white-space:nowrap;">
+              <button type="button" class="btn btn-primary btn-sm no-print" onclick="printSingleLog(${idx})" title="Print this job log">Print</button>
+              <button type="button" class="btn btn-danger no-print" onclick="deleteLog(${idx})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function printSingleLog(index) {
+      const log = logs[index];
+      if (!log) return;
+      const win = window.open("", "_blank");
+      win.document.write(`
+        <html><head><title>Job Card - ${escapeHtml(log.asset)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 24px; color: #111; }
+          .header-bar { background: #00338D; color: #fff; padding: 14px 18px; border-bottom: 5px solid #FACC15; margin-bottom: 16px; }
+          .header-bar h2 { margin: 0 0 4px 0; color: #FACC15; }
+          table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+          th, td { border: 1px solid #94a3b8; padding: 10px; text-align: left; }
+          th { background: #eff6ff; color: #00338D; width: 220px; }
+        </style></head><body>
+        <div class="header-bar">
+          <h2>Zenag Farm Assets — Maintenance Job Card</h2>
+          <div>Workshop Manager: ${escapeHtml(log.supervisor)}</div>
+        </div>
+        <table>
+          <tr><th>Equipment / Asset</th><td><strong>${escapeHtml(log.asset)}</strong></td></tr>
+          <tr><th>Service Date</th><td>${escapeHtml(log.date)}</td></tr>
+          <tr><th>Current Hours / KM</th><td>${escapeHtml(log.reading)}</td></tr>
+          <tr><th>Service Type</th><td>${escapeHtml(log.serviceType)}</td></tr>
+          <tr><th>Technician Name</th><td>${escapeHtml(log.technician)}</td></tr>
+          <tr><th>Work Done / Parts &amp; Filters</th><td>${escapeHtml(log.notes)}</td></tr>
+          <tr><th>Attached Job PDF</th><td>${escapeHtml(log.pdfName || "None")}</td></tr>
+        </table>
+        <p style="margin-top:32px;">Technician Signature: ______________________ &nbsp;&nbsp;&nbsp; Supervisor Sign-off: ______________________</p>
+        <script>window.onload = function(){ window.print(); };<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    function deleteLog(index) {
+      if (confirm("Delete this maintenance log?")) {
+        logs.splice(index, 1);
+        localStorage.setItem("zenag_logs_v3", JSON.stringify(logs));
+        renderLogs();
+      }
+    }
+
+    function exportCsv() {
+      if (logs.length === 0) {
+        alert("No maintenance logs to export.");
+        return;
+      }
+      const headers = ["Date", "Equipment / Asset", "Reading", "Service Type", "Technician", "Supervisor", "Work & Parts Notes", "Attached PDF"];
+      const rows = logs.map(l => [
+        l.date, l.asset, l.reading, l.serviceType, l.technician, l.supervisor, l.notes, l.pdfName || ""
+      ].map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Zenag_Farm_Assets_Maintenance_Logs_" + new Date().toISOString().slice(0,10) + ".csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* QR Scanner */
+    async function openQrScanner() {
+      const box = document.getElementById("qrBox");
+      const status = document.getElementById("qrStatus");
+      box.classList.remove("hidden");
+      status.textContent = "Starting camera...";
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = "Live camera blocked on local file; use 'Scan QR via Tablet Camera Photo' or enter Asset ID/Name below.";
+        return;
+      }
+
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = document.getElementById("qrVideo");
+        video.srcObject = qrStream;
+        await video.play();
+        status.textContent = "Point camera at an asset QR sticker...";
+
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          qrScanInterval = setInterval(async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length > 0) {
+                selectAssetFromQr(codes[0].rawValue);
+              }
+            } catch (e) {}
+          }, 400);
+        } else {
+          status.textContent = "Live auto-detect not supported in this browser; use Photo Scan or enter Asset ID/Name below.";
+        }
+      } catch (err) {
+        status.textContent = "Live camera permission blocked; use 'Scan QR via Tablet Camera Photo' or enter Asset ID/Name below.";
+      }
+    }
+
+    async function scanQrFromPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("qrStatus");
+      status.textContent = "Reading QR from photo...";
+      if ("BarcodeDetector" in window) {
+        try {
+          const bmp = await createImageBitmap(file);
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          const codes = await detector.detect(bmp);
+          if (codes.length > 0) {
+            selectAssetFromQr(codes[0].rawValue);
+          } else {
+            status.textContent = "No QR code detected in photo. Try zooming closer on one QR square.";
+          }
+        } catch (e) {
+          status.textContent = "Could not decode photo. Please enter the Asset ID or name manually below.";
+        }
+      } else {
+        status.textContent = "Browser photo QR detector unavailable; please enter Asset ID or name manually below.";
+      }
+      event.target.value = "";
+    }
+
+    function applyManualQr() {
+      const val = document.getElementById("manualQrInput").value.trim();
+      if (val) selectAssetFromQr(val);
+    }
+
+    function selectAssetFromQr(raw) {
+      const parts = raw.split("|");
+      let mode = "";
+      let candidate = raw.trim();
+      if (parts.length >= 3) {
+        mode = parts[1].trim().toUpperCase();
+        candidate = parts[2].trim();
+      } else if (parts.length === 2) {
+        candidate = parts[1].trim();
+      }
+
+      let matchedAsset = null;
+      assets.forEach((a, idx) => {
+        const code = getAssetCode(idx).toLowerCase();
+        if (a.toLowerCase() === candidate.toLowerCase() || code === candidate.toLowerCase()) {
+          matchedAsset = a;
+        }
+      });
+
+      if (matchedAsset) {
+        document.getElementById("assetSelect").value = matchedAsset;
+        if (mode === "PMS") {
+          document.getElementById("serviceType").value = "Preventive Maintenance (PMS)";
+        } else if (mode === "CMS") {
+          document.getElementById("serviceType").value = "Corrective / Breakdown Repair";
+        }
+        closeQrScanner();
+      } else {
+        alert("Asset not found in list: " + candidate);
+      }
+    }
+
+    function closeQrScanner() {
+      if (qrScanInterval) clearInterval(qrScanInterval);
+      qrScanInterval = null;
+      if (qrStream) {
+        qrStream.getTracks().forEach(t => t.stop());
+        qrStream = null;
+      }
+      document.getElementById("qrBox").classList.add("hidden");
+    }
+
+    /* Minimal Standalone QR Code Matrix Generator (Byte mode, Version 2-L, 25x25 modules) */
+    function drawQrToCanvas(canvas, text) {
+      const size = 25;
+      const qr = makeQrVersion2L(text);
+      const scale = 4;
+      const quiet = 2;
+      canvas.width = (size + quiet * 2) * scale;
+      canvas.height = (size + quiet * 2) * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000000";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (qr[r][c]) {
+            ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    function makeQrVersion2L(text) {
+      const N = 25;
+      const grid = Array.from({ length: N }, () => Array(N).fill(null));
+      const reserved = Array.from({ length: N }, () => Array(N).fill(false));
+
+      function setMod(r, c, val, res = true) {
+        if (r >= 0 && r < N && c >= 0 && c < N) {
+          grid[r][c] = val ? 1 : 0;
+          if (res) reserved[r][c] = true;
+        }
+      }
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            setMod(r0 + r, c0 + c, inOuter && (onBorder || inInner), true);
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, N - 7);
+      placeFinder(N - 7, 0);
+
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          const val = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+          setMod(18 + r, 18 + c, val, true);
+        }
+      }
+
+      for (let i = 8; i < N - 8; i++) {
+        setMod(6, i, i % 2 === 0, true);
+        setMod(i, 6, i % 2 === 0, true);
+      }
+
+      setMod(N - 8, 8, 1, true);
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          reserved[8][i] = true;
+          reserved[i][8] = true;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        reserved[8][N - 1 - i] = true;
+        reserved[N - 1 - i][8] = true;
+      }
+
+      const bytes = [];
+      for (let i = 0; i < Math.min(text.length, 32); i++) {
+        bytes.push(text.charCodeAt(i) & 0xff);
+      }
+      const bits = [];
+      function pushBits(val, len) {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      }
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      bytes.forEach(b => pushBits(b, 8));
+      pushBits(0, 4);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCodewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        dataCodewords.push(b);
+      }
+      const pads = [0xec, 0x11];
+      let pIdx = 0;
+      while (dataCodewords.length < 34) {
+        dataCodewords.push(pads[pIdx % 2]);
+        pIdx++;
+      }
+
+      const gfExp = new Array(512);
+      const gfLog = new Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        gfExp[i] = x;
+        gfLog[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return gfExp[gfLog[a] + gfLog[b]];
+      }
+      let gen = [1];
+      for (let i = 0; i < 10; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        const factor = gfExp[i];
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], factor);
+        }
+        gen = next;
+      }
+      const msg = dataCodewords.concat(new Array(10).fill(0));
+      for (let i = 0; i < dataCodewords.length; i++) {
+        const coef = msg[i];
+        if (coef !== 0) {
+          for (let j = 1; j < gen.length; j++) {
+            msg[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+      }
+      const allCodewords = dataCodewords.concat(msg.slice(dataCodewords.length));
+      const allBits = [];
+      allCodewords.forEach(cw => {
+        for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+      });
+      for (let i = 0; i < 7; i++) allBits.push(0);
+
+      let bitIdx = 0;
+      let up = true;
+      for (let col = N - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let i = 0; i < N; i++) {
+          const r = up ? N - 1 - i : i;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!reserved[r][c]) {
+              const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              const mask = (r + c) % 2 === 0 ? 1 : 0;
+              grid[r][c] = bit ^ mask;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      const fmt = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
+      for (let i = 0; i <= 5; i++) grid[8][i] = fmt[i];
+      grid[8][7] = fmt[6];
+      grid[8][8] = fmt[7];
+      grid[7][8] = fmt[8];
+      for (let i = 9; i < 15; i++) grid[14 - i][8] = fmt[i];
+
+      for (let i = 0; i < 8; i++) grid[8][N - 1 - i] = fmt[i];
+      for (let i = 8; i < 15; i++) grid[N - 15 + i][8] = fmt[i];
+
+      return grid;
+    }
+
+    function renderQrStickers() {
+      const container = document.getElementById("qrStickersGrid");
+      const filter = (document.getElementById("qrFilterInput").value || "").trim().toLowerCase();
+      const mapped = assets.map((a, idx) => ({ name: a, code: getAssetCode(idx) }));
+      const list = filter
+        ? mapped.filter(item => item.name.toLowerCase().includes(filter) || item.code.toLowerCase().includes(filter))
+        : mapped;
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="qr-sticker-card">
+          <div class="qr-sticker-title">${item.code} &bull; ${escapeHtml(item.name)}</div>
+          <div class="qr-pair">
+            <div class="qr-item">
+              <canvas id="qr-pms-${idx}"></canvas>
+              <div class="qr-label-pms">PMS SERVICE</div>
+              <div class="qr-code-text">ZENAG|PMS|${item.code}</div>
+            </div>
+            <div class="qr-item">
+              <canvas id="qr-cms-${idx}"></canvas>
+              <div class="qr-label-cms">CMS REPAIR</div>
+              <div class="qr-code-text">ZENAG|CMS|${item.code}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      list.forEach((item, idx) => {
+        const c1 = document.getElementById("qr-pms-" + idx);
+        const c2 = document.getElementById("qr-cms-" + idx);
+        if (c1) drawQrToCanvas(c1, "ZENAG|PMS|" + item.code);
+        if (c2) drawQrToCanvas(c2, "ZENAG|CMS|" + item.code);
+      });
+    }
+
+    function toggleQrStickers() {
+      const card = document.getElementById("qrStickersCard");
+      card.classList.toggle("hidden");
+      if (!card.classList.contains("hidden")) {
+        renderQrStickers();
+      }
+    }
+
+    function printQrStickers() {
+      document.body.classList.add("printing-qr");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-qr"), 500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
